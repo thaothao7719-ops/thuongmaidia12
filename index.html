@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập: Thương Mại Việt Nam - Địa Lí 12</title>
+    <!-- Font Awesome cho Icon -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #003366; /* Xanh đậm - Nền, Viền */
+            --accent-yellow: #FFD700; /* Vàng - Tiêu đề, Điểm nhấn */
+            --action-pink: #D81B60;   /* Hồng đậm - Nút bấm */
+            --light-bg: #f4f7fa;
+            --correct-green: #2e7d32;
+            --wrong-red: #c62828;
+            --text-main: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px; /* Space for fixed bottom bar if needed */
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--accent-yellow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            font-weight: 900;
+            color: var(--accent-yellow);
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* SECTIONS */
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--action-pink);
+        }
+
+        .section-title {
+            color: var(--primary-blue);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--action-pink);
+            font-size: 1.4rem;
+        }
+
+        /* DRAG & DROP / MATCHING STYLES (Interactive) */
+        .match-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .match-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap; /* Mobile friendly */
+        }
+
+        .source-item, .target-slot {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .source-item {
+            background-color: #e3f2fd;
+            border: 2px solid #90caf9;
+            flex: 1;
+            min-width: 120px;
+            color: var(--primary-blue);
+        }
+
+        .source-item:hover, .source-item.selected {
+            background-color: var(--accent-yellow);
+            border-color: #f57f17;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .source-item.matched {
+            background-color: #ddd;
+            border-color: #bbb;
+            color: #888;
+            cursor: default;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        .target-slot {
+            background-color: #fff;
+            border: 2px dashed #ccc;
+            flex: 1;
+            min-width: 120px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .target-slot.filled {
+            border-style: solid;
+            background-color: #fff8e1; /* Light yellow bg for filled */
+            border-color: var(--accent-yellow);
+            color: #000;
+        }
+
+        .arrow-separator {
+            color: var(--action-pink);
+            font-weight: bold;
+        }
+
+        /* MULTIPLE CHOICE */
+        .question-block {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-block:last-child { border-bottom: none; }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f9f9f9;
+            border-color: var(--primary-blue);
+        }
+
+        .option-label input {
+            margin-right: 10px;
+            accent-color: var(--action-pink);
+            transform: scale(1.2);
+        }
+
+        /* TRUE / FALSE */
+        .tf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tf-statement {
+            flex: 2;
+            padding-right: 15px;
+        }
+
+        .tf-options {
+            flex: 1;
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            min-width: 120px;
+        }
+
+        .tf-btn {
+            padding: 5px 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .tf-btn.selected[data-val="true"] { background-color: #e8f5e9; border-color: green; color: green; font-weight: bold; }
+        .tf-btn.selected[data-val="false"] { background-color: #ffebee; border-color: red; color: red; font-weight: bold; }
+
+        /* CONTROLS & FEEDBACK */
+        .control-panel {
+            text-align: center;
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-submit {
+            background-color: var(--action-pink);
+            color: white;
+            box-shadow: 0 4px 0 #ad1457;
+        }
+        
+        .btn-submit:active { transform: translateY(4px); box-shadow: none; }
+
+        .btn-reset {
+            background-color: #fff;
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+
+        /* RESULT MODAL */
+        .result-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .result-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 5px solid var(--accent-yellow);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            background: var(--primary-blue);
+            color: var(--accent-yellow);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 0 auto 15px;
+            border: 4px solid var(--accent-yellow);
+        }
+
+        .feedback-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--action-pink);
+        }
+
+        /* FEEDBACK STATES (After checking) */
+        .correct-border { border-color: var(--correct-green) !important; background-color: #e8f5e9 !important; }
+        .wrong-border { border-color: var(--wrong-red) !important; background-color: #ffebee !important; }
+        
+        .feedback-msg {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            font-style: italic;
+            display: none;
+        }
+        .feedback-msg.show { display: block; }
+        .correct-txt { color: var(--correct-green); font-weight: bold; }
+        .wrong-txt { color: var(--wrong-red); }
+
+        /* Mobile adjustments */
+        @media (min-width: 600px) {
+            .options-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container" style="margin:0 auto;">
+        <h1><i class="fas fa-globe-asia"></i> Địa Lí 12</h1>
+        <div class="subtitle">Phiếu học tập: VẤN ĐỀ PHÁT TRIỂN THƯƠNG MẠI</div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- PHẦN A: KÉO THẢ (Click & Match) -->
+    <div class="section-card" id="part-a">
+        <div class="section-title">
+            <i class="fas fa-magnet"></i>
+            PHẦN A: GHÉP CẶP KHÁI NIỆM (2 điểm)
+        </div>
+        <p style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">
+            <i class="fas fa-hand-pointer"></i> Bấm vào ô màu xanh (Khái niệm), sau đó bấm vào ô trống tương ứng (Định nghĩa).
+        </p>
+
+        <div class="match-container" id="container-a">
+            <!-- Nội dung sẽ được sinh ra từ JS -->
+        </div>
+    </div>
+
+    <!-- PHẦN B: NỐI (Matching) -->
+    <div class="section-card" id="part-b">
+        <div class="section-title">
+            <i class="fas fa-link"></i>
+            PHẦN B: ĐẶC ĐIỂM THƯƠNG MẠI CÁC VÙNG (2 điểm)
+        </div>
+        <p style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">
+            <i class="fas fa-hand-pointer"></i> Ghép tên vùng/địa phương với đặc điểm phù hợp.
+        </p>
+        <div class="match-container" id="container-b">
+            <!-- JS Generated -->
+        </div>
+    </div>
+
+    <!-- PHẦN C: TRẮC NGHIỆM -->
+    <div class="section-card" id="part-c">
+        <div class="section-title">
+            <i class="fas fa-question-circle"></i>
+            PHẦN C: TRẮC NGHIỆM KHÁCH QUAN (4 điểm)
+        </div>
+        <div id="quiz-container">
+            <!-- Questions rendered by JS -->
+        </div>
+    </div>
+
+    <!-- PHẦN D: ĐÚNG SAI -->
+    <div class="section-card" id="part-d">
+        <div class="section-title">
+            <i class="fas fa-check-square"></i>
+            PHẦN D: ĐÚNG HAY SAI? (2 điểm)
+        </div>
+        <div id="tf-container">
+            <!-- Generated by JS -->
+        </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="control-panel">
+        <button class="btn btn-reset" onclick="resetAll()">
+            <i class="fas fa-redo"></i> LÀM LẠI
+        </button>
+        <button class="btn btn-submit" onclick="checkAll()">
+            <i class="fas fa-paper-plane"></i> CHẤM ĐIỂM
+        </button>
+    </div>
+
+</div>
+
+<!-- RESULT POPUP -->
+<div class="result-overlay" id="resultModal">
+    <div class="result-box">
+        <h3>KẾT QUẢ CỦA BẠN</h3>
+        <div class="score-circle" id="scoreDisplay">0</div>
+        <div class="feedback-text" id="feedbackDisplay">Cần cố gắng hơn!</div>
+        <p id="detailDisplay"></p>
+        <button class="btn btn-submit" style="margin: 0 auto; padding: 10px 20px;" onclick="closeModal()">Xem chi tiết bài làm</button>
+    </div>
+</div>
+
+<script>
+    // --- DỮ LIỆU ---
+
+    // Phần A: Khái niệm
+    const dataPartA = [
+        { id: "a1", term: "Nội thương", def: "Hoạt động mua bán hàng hoá trong nước" },
+        { id: "a2", term: "Ngoại thương", def: "Hoạt động trao đổi hàng hoá với nước ngoài" },
+        { id: "a3", term: "Xuất khẩu", def: "Bán hàng hoá ra thị trường quốc tế" },
+        { id: "a4", term: "Nhập khẩu", def: "Mua hàng hoá từ thị trường quốc tế" }
+    ];
+
+    // Phần B: Vùng
+    const dataPartB = [
+        { id: "b1", region: "Đông Nam Bộ", char: "Dẫn đầu cả nước về tổng mức bán lẻ và ngoại thương" },
+        { id: "b2", region: "ĐBS Hồng", char: "Quy mô dân số đông, sức mua lớn thứ 2 cả nước" },
+        { id: "b3", region: "ĐBS Cửu Long", char: "Xuất khẩu nông sản chủ lực (lúa gạo, thủy sản)" },
+        { id: "b4", region: "Hà Nội", char: "Trung tâm thương mại, dịch vụ lớn nhất phía Bắc" },
+        { id: "b5", region: "TP. Hồ Chí Minh", char: "Đầu mối giao thông, thương mại lớn nhất cả nước" }
+    ];
+
+    // Phần C: Trắc nghiệm (10 câu)
+    const dataPartC = [
+        {
+            q: "Sau khi gia nhập WTO (2007), tình hình ngoại thương nước ta có đặc điểm gì?",
+            a: ["Thu hẹp quy mô", "Chỉ tập trung nhập khẩu", "Thị trường mở rộng, đa dạng hoá", "Ngừng xuất khẩu khoáng sản"],
+            correct: 2 // Index 2 -> C
+        },
+        {
+            q: "Thị trường xuất khẩu lớn nhất của Việt Nam hiện nay là:",
+            a: ["Hoa Kỳ", "Trung Quốc", "Nhật Bản", "ASEAN"],
+            correct: 0 
+        },
+        {
+            q: "Thị trường nhập khẩu lớn nhất của Việt Nam hiện nay là:",
+            a: ["Hoa Kỳ", "Liên minh châu Âu (EU)", "Trung Quốc", "Hàn Quốc"],
+            correct: 2
+        },
+        {
+            q: "Cán cân xuất nhập khẩu của nước ta những năm gần đây chuyển biến theo hướng:",
+            a: ["Nhập siêu kéo dài", "Xuất siêu", "Luôn cân bằng", "Không ổn định"],
+            correct: 1
+        },
+        {
+            q: "Mặt hàng xuất khẩu chủ lực của nước ta hiện nay là:",
+            a: ["Khoáng sản thô", "Hàng công nghiệp nặng, chế biến", "Nông sản chưa qua chế biến", "Hàng thủ công mỹ nghệ"],
+            correct: 1
+        },
+        {
+            q: "Khó khăn lớn nhất của nội thương nước ta là:",
+            a: ["Thiếu hàng hoá", "Cơ sở hạ tầng còn hạn chế, phân tán", "Dân số quá ít", "Không có chợ truyền thống"],
+            correct: 1
+        },
+        {
+            q: "Đặc điểm nào sau đây KHÔNG đúng với nội thương nước ta?",
+            a: ["Thu hút sự tham gia của nhiều thành phần kinh tế", "Hàng hoá phong phú đa dạng", "Chỉ phát triển ở thành thị", "Hệ thống chợ, siêu thị ngày càng mở rộng"],
+            correct: 2
+        },
+        {
+            q: "Nhân tố chủ yếu thúc đẩy thương mại nước ta phát triển mạnh là:",
+            a: ["Vị trí địa lí thuận lợi", "Tài nguyên thiên nhiên phong phú", "Đổi mới cơ chế quản lí và hội nhập", "Dân số đông"],
+            correct: 2
+        },
+        {
+            q: "Các mặt hàng nhập khẩu chủ yếu của nước ta là:",
+            a: ["Tư liệu sản xuất (máy móc, nguyên liệu)", "Hàng tiêu dùng xa xỉ", "Lương thực thực phẩm", "Hàng thủ công nghiệp"],
+            correct: 0
+        },
+        {
+            q: "Hoạt động nội thương phát triển mạnh nhất ở các vùng nào?",
+            a: ["Tây Bắc và Tây Nguyên", "Đông Nam Bộ và ĐBS Hồng", "Bắc Trung Bộ và Duyên hải Nam Trung Bộ", "ĐBS Cửu Long và Tây Nguyên"],
+            correct: 1
+        }
+    ];
+
+    // Phần D: Đúng Sai
+    const dataPartD = [
+        { s: "Toàn cầu hoá thúc đẩy mạnh mẽ hoạt động ngoại thương nước ta.", correct: true },
+        { s: "Việt Nam hiện nay chủ yếu xuất khẩu khoáng sản thô và nhập khẩu lương thực.", correct: false },
+        { s: "Thương mại điện tử đang ngày càng phổ biến trong hoạt động nội thương.", correct: true },
+        { s: "Tư nhân là thành phần kinh tế đóng góp ít nhất vào mức bán lẻ hàng hoá.", correct: false }
+    ];
+
+    // --- BIẾN TRẠNG THÁI ---
+    let selectedSource = null; // Cho phần kéo thả (click-to-match)
+
+    // --- RENDER GIAO DIỆN ---
+    
+    function init() {
+        renderPartA();
+        renderPartB();
+        renderPartC();
+        renderPartD();
+    }
+
+    // Render Phần A & B (Logic giống nhau: Click trái -> Click phải)
+    function renderMatchSection(containerId, data, typePrefix) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        
+        // Trộn ngẫu nhiên định nghĩa (vế phải)
+        let rightSide = [...data].sort(() => Math.random() - 0.5);
+        
+        // Tạo hàng
+        data.forEach((item, index) => {
+            const row = document.createElement('div');
+            row.className = 'match-row';
+            
+            // Vế trái (Source - Fixed order)
+            const leftDiv = document.createElement('div');
+            leftDiv.className = 'source-item';
+            leftDiv.textContent = item.term || item.region;
+            leftDiv.dataset.id = item.id;
+            leftDiv.dataset.pairId = item.id; // Correct match ID
+            leftDiv.onclick = () => selectSource(leftDiv);
+            
+            // Mũi tên
+            const arrow = document.createElement('div');
+            arrow.className = 'arrow-separator';
+            arrow.innerHTML = '<i class="fas fa-arrow-right"></i>';
+
+            // Vế phải (Target Slot - Empty initially for specific look, but let's pre-fill with shuffled items for interaction)
+            // Cách làm: Hiển thị 2 cột, user click trái click phải để nối.
+            // Nhưng để đơn giản UI: Bên trái cố định. Bên phải là Slot. User click vào list tùy chọn bên dưới để fill?
+            // Cách tốt nhất cho mobile: 
+            // Cột Trái (Source) --- Cột Phải (Slot Trống).
+            // Dưới cùng là Ngân hàng các thẻ (Options). Click thẻ -> Click Slot.
+            // Hoặc: Click Cột Trái -> Click Cột Phải (nếu cột phải đã có chữ).
+            
+            // Simplified Approach: 
+            // Render 1 list các khái niệm (Trái).
+            // Render 1 list các định nghĩa (Phải) đã bị xáo trộn.
+            // User click Trái -> Click Phải để nối (hiện màu giống nhau).
+        });
+
+        // RE-IMAGINED MATCHING RENDER FOR BETTER UX
+        // Left Column: Items. Right Column: Slots containing shuffled answers.
+        // User clicks Left Item, then clicks Right Item to swap/link.
+        // Actually, easiest coding for single file:
+        // Left: Source Items. Right: Empty Slots. Below: Shuffled Draggable Items.
+        // Let's stick to the prompt's "Drag Drop" feel but click-based.
+        
+        // Layout: 
+        // Row 1: [Term A] <--> [ Slot ]
+        // Row 2: [Term B] <--> [ Slot ]
+        // ...
+        // Pool: [Def 2] [Def 1] [Def 4] [Def 3]
+        
+        // Let's implement this Layout.
+        
+        // 1. Create Slots Rows
+        data.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'match-row';
+            
+            const termBox = document.createElement('div');
+            termBox.className = 'source-item';
+            termBox.textContent = item.term || item.region;
+            termBox.style.cursor = 'default';
+            termBox.style.backgroundColor = '#f0f4f8';
+            termBox.style.borderColor = '#ccc';
+            termBox.style.color = '#333';
+            
+            const arrow = document.createElement('div');
+            arrow.className = 'arrow-separator';
+            arrow.innerHTML = '<i class="fas fa-arrow-right"></i>';
+
+            const slot = document.createElement('div');
+            slot.className = 'target-slot';
+            slot.dataset.correctId = item.id; // The ID this slot expects
+            slot.dataset.currentId = ""; // Currently held ID
+            slot.textContent = "Chọn từ bên dưới...";
+            slot.onclick = () => slotClicked(slot, typePrefix);
+            
+            row.appendChild(termBox);
+            row.appendChild(arrow);
+            row.appendChild(slot);
+            container.appendChild(row);
+        });
+
+        // 2. Create Option Pool
+        const poolDiv = document.createElement('div');
+        poolDiv.style.marginTop = "15px";
+        poolDiv.style.padding = "10px";
+        poolDiv.style.background = "#fff3e0";
+        poolDiv.style.borderRadius = "8px";
+        poolDiv.style.display = "flex";
+        poolDiv.style.flexWrap = "wrap";
+        poolDiv.style.gap = "10px";
+        poolDiv.id = `pool-${typePrefix}`;
+        
+        rightSide.forEach(item => {
+            const opt = document.createElement('div');
+            opt.className = 'source-item'; // Re-use style
+            opt.textContent = item.def || item.char;
+            opt.dataset.id = item.id;
+            opt.dataset.type = typePrefix;
+            opt.onclick = () => optionClicked(opt);
+            poolDiv.appendChild(opt);
+        });
+        
+        container.appendChild(poolDiv);
+    }
+
+    // Logic for Click-based Matching
+    let selectedOption = null;
+
+    function optionClicked(element) {
+        // Deselect others
+        document.querySelectorAll('.source-item.selected').forEach(el => el.classList.remove('selected'));
+        
+        // Select this
+        element.classList.add('selected');
+        selectedOption = element;
+    }
+
+    function slotClicked(slot, type) {
+        if (!selectedOption) return;
+        if (selectedOption.dataset.type !== type) return; // Wrong section
+
+        // Move text and ID to slot
+        slot.textContent = selectedOption.textContent;
+        slot.dataset.currentId = selectedOption.dataset.id;
+        slot.classList.add('filled');
+        
+        // Hide option in pool
+        selectedOption.style.display = 'none';
+        selectedOption.classList.remove('selected');
+        selectedOption = null;
+    }
+
+    // Reset specific slot (click to clear)
+    // Add feature: Click filled slot to return item to pool?
+    // For simplicity, just use Reset All button.
+
+    function renderPartA() { renderMatchSection('container-a', dataPartA, 'A'); }
+    function renderPartB() { renderMatchSection('container-b', dataPartB, 'B'); }
+
+    // Render Part C
+    function renderPartC() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = "";
+        
+        dataPartC.forEach((item, index) => {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.id = `q${index}`;
+
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.textContent = `Câu ${index + 1}: ${item.q}`;
+            block.appendChild(qText);
+
+            const grid = document.createElement('div');
+            grid.className = 'options-grid';
+
+            item.a.forEach((optText, optIndex) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `q${index}`;
+                input.value = optIndex;
+                
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(optText));
+                grid.appendChild(label);
+            });
+
+            block.appendChild(grid);
+            
+            // Feedback div
+            const fb = document.createElement('div');
+            fb.className = 'feedback-msg';
+            fb.id = `fb-c-${index}`;
+            block.appendChild(fb);
+            
+            container.appendChild(block);
+        });
+    }
+
+    // Render Part D
+    function renderPartD() {
+        const container = document.getElementById('tf-container');
+        container.innerHTML = "";
+
+        dataPartD.forEach((item, index) => {
+            const row = document.createElement('div');
+            row.className = 'tf-row';
+            
+            const txt = document.createElement('div');
+            txt.className = 'tf-statement';
+            txt.textContent = `${index + 1}. ${item.s}`;
+            
+            const opts = document.createElement('div');
+            opts.className = 'tf-options';
+            
+            // True Button
+            const btnT = document.createElement('button');
+            btnT.className = 'tf-btn';
+            btnT.textContent = 'Đúng';
+            btnT.onclick = () => selectTF(index, true, btnT);
+            
+            // False Button
+            const btnF = document.createElement('button');
+            btnF.className = 'tf-btn';
+            btnF.textContent = 'Sai';
+            btnF.onclick = () => selectTF(index, false, btnF);
+            
+            opts.appendChild(btnT);
+            opts.appendChild(btnF);
+
+            // Hidden input to store value
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.id = `tf-input-${index}`;
+            
+            // Feedback
+            const fb = document.createElement('div');
+            fb.className = 'feedback-msg';
+            fb.id = `fb-d-${index}`;
+            fb.style.flexBasis = "100%"; // New line
+            
+            row.appendChild(txt);
+            row.appendChild(opts);
+            row.appendChild(input);
+            
+            const wrapper = document.createElement('div');
+            wrapper.appendChild(row);
+            wrapper.appendChild(fb);
+            
+            container.appendChild(wrapper);
+        });
+    }
+
+    function selectTF(index, isTrue, btnElement) {
+        // Clear sibling buttons
+        const parent = btnElement.parentElement;
+        Array.from(parent.children).forEach(c => c.classList.remove('selected'));
+        
+        // Select this
+        btnElement.classList.add('selected');
+        btnElement.dataset.val = isTrue; // Style hook
+        
+        // Set hidden input
+        document.getElementById(`tf-input-${index}`).value = isTrue;
+    }
+
+    // --- LOGIC CHẤM ĐIỂM ---
+
+    function checkAll() {
+        let score = 0;
+        let totalItems = 0; // Weighted items
+
+        // 1. Check Part A (Click Match) - 2 Points
+        const slotsA = document.querySelectorAll('#container-a .target-slot');
+        let correctA = 0;
+        slotsA.forEach(slot => {
+            if (slot.dataset.currentId === slot.dataset.correctId) {
+                correctA++;
+                slot.classList.add('correct-border');
+            } else {
+                slot.classList.add('wrong-border');
+            }
+        });
+        // 4 items, 2 points -> 0.5 each
+        score += correctA * 0.5;
+
+        // 2. Check Part B (Click Match) - 2 Points
+        const slotsB = document.querySelectorAll('#container-b .target-slot');
+        let correctB = 0;
+        slotsB.forEach(slot => {
+            if (slot.dataset.currentId === slot.dataset.correctId) {
+                correctB++;
+                slot.classList.add('correct-border');
+            } else {
+                slot.classList.add('wrong-border');
+            }
+        });
+        // 5 items, 2 points -> 0.4 each
+        score += correctB * 0.4;
+
+        // 3. Check Part C (Multiple Choice) - 4 Points
+        // 10 items, 0.4 each
+        dataPartC.forEach((item, index) => {
+            const options = document.getElementsByName(`q${index}`);
+            const fb = document.getElementById(`fb-c-${index}`);
+            let userVal = -1;
+            let block = document.getElementById(`q${index}`);
+            
+            options.forEach(opt => {
+                if (opt.checked) userVal = parseInt(opt.value);
+                // Disable inputs
+                opt.disabled = true;
+            });
+
+            if (userVal === item.correct) {
+                score += 0.4;
+                block.querySelector('.question-text').style.color = 'var(--correct-green)';
+                fb.innerHTML = '<i class="fas fa-check"></i> Chính xác!';
+                fb.className = 'feedback-msg show correct-txt';
+            } else {
+                block.querySelector('.question-text').style.color = 'var(--wrong-red)';
+                fb.innerHTML = `<i class="fas fa-times"></i> Sai rồi. Đáp án đúng: ${item.a[item.correct]}`;
+                fb.className = 'feedback-msg show wrong-txt';
+            }
+        });
+
+        // 4. Check Part D (True/False) - 2 Points
+        // 4 items, 0.5 each
+        dataPartD.forEach((item, index) => {
+            const input = document.getElementById(`tf-input-${index}`);
+            const fb = document.getElementById(`fb-d-${index}`);
+            const valStr = input.value;
+            
+            if (!valStr) {
+                fb.innerHTML = "Chưa chọn đáp án.";
+                fb.className = 'feedback-msg show wrong-txt';
+                return;
+            }
+
+            const isTrue = valStr === 'true';
+            
+            if (isTrue === item.correct) {
+                score += 0.5;
+                fb.innerHTML = '<i class="fas fa-check"></i> Đúng!';
+                fb.className = 'feedback-msg show correct-txt';
+            } else {
+                fb.innerHTML = `<i class="fas fa-times"></i> Sai. Đáp án là: ${item.correct ? 'Đúng' : 'Sai'}`;
+                fb.className = 'feedback-msg show wrong-txt';
+            }
+        });
+
+        // Round Score
+        score = Math.round(score * 10) / 10;
+        
+        showResult(score);
+    }
+
+    function showResult(score) {
+        const modal = document.getElementById('resultModal');
+        const scoreDiv = document.getElementById('scoreDisplay');
+        const fbDiv = document.getElementById('feedbackDisplay');
+        const detailDiv = document.getElementById('detailDisplay');
+
+        scoreDiv.textContent = score;
+        
+        if (score >= 9) {
+            fbDiv.textContent = "🎉 Xuất sắc!";
+            detailDiv.textContent = "Bạn nắm rất vững kiến thức bài học.";
+        } else if (score >= 7) {
+            fbDiv.textContent = "👍 Tốt!";
+            detailDiv.textContent = "Bạn đã hiểu bài khá tốt, cố gắng lên điểm tối đa nhé.";
+        } else if (score >= 5) {
+            fbDiv.textContent = "📘 Cần luyện thêm!";
+            detailDiv.textContent = "Hãy xem lại những phần mình làm sai nhé.";
+        } else {
+            fbDiv.textContent = "🔁 Xem lại bài nhé!";
+            detailDiv.textContent = "Kiến thức còn hổng nhiều, hãy ôn tập lại sách giáo khoa.";
+        }
+
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('resultModal').style.display = 'none';
+    }
+
+    function resetAll() {
+        if(confirm("Bạn có chắc muốn làm lại từ đầu?")) {
+            // Reload page is simplest for full reset, but let's do soft reset
+            location.reload(); 
+        }
+    }
+
+    // --- KHỞI CHẠY ---
+    window.onload = init;
+
+</script>
+
+</body>
+</html>
